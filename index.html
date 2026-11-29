@@ -213,12 +213,17 @@ button{font:inherit}
       <div class="field"><label>Investigación de campo (%)</label><input id="w3" type="number" min="0" max="100" value="25"></div>
       <div class="field"><label>Incidentes críticos (%)</label><input id="w4" type="number" min="0" max="100" value="25"></div>
     </div>
-    <button class="action" onclick="calcFinal()">Generar resultado final</button>
+    <div id="componentResults" class="grid2" style="margin-top:18px">
+      <div class="result"><strong>Escala gráfica:</strong> <span id="finalGraphic">80%</span></div>
+      <div class="result"><strong>Elección forzada:</strong> <span id="finalForced">83%</span></div>
+      <div class="result"><strong>Investigación de campo:</strong> <span id="finalField">80%</span></div>
+      <div class="result"><strong>Incidentes críticos:</strong> <span id="finalIncident">80%</span></div>
+    </div>
     <button class="action print" onclick="window.print()">Imprimir / guardar en PDF</button>
     <div id="finalResult" class="final-box" style="margin-top:18px">
-      <div class="big-score">80.0%</div>
+      <div class="big-score">80.8%</div>
       <div class="level">Muy bueno</div>
-      <p style="margin-bottom:0;color:var(--muted)">Resultado de ejemplo. Ajuste las evaluaciones y genere nuevamente el resultado.</p>
+      <p style="margin-bottom:0;color:var(--muted)">El resultado global se actualiza automáticamente con el porcentaje obtenido en cada evaluación.</p>
     </div>
   </div>
 
@@ -260,27 +265,49 @@ function startEvaluation(){
   summaryPosition.textContent=position.value.trim()||'Sin registrar';
   summaryEvaluator.textContent=evaluator.value.trim()||'Sin registrar';
   summaryPeriod.textContent=period.value.trim()||'Sin registrar';
+  updateFinal();
   showTab(1);
 }
 function level(v){
   return v>=90?'Excelente':v>=80?'Muy bueno':v>=70?'Bueno':v>=60?'En mejora':'Bajo';
 }
 function avg5(ids){return ids.reduce((a,id)=>a+Number(document.getElementById(id).value),0)/ids.length}
+function updateFinal(){
+  const weights=[w1,w2,w3,w4].map(x=>Number(x.value)||0);
+  const totalW=weights.reduce((a,b)=>a+b,0);
+  finalGraphic.textContent=scores.graphic.toFixed(0)+'%';
+  finalForced.textContent=scores.forced.toFixed(0)+'%';
+  finalField.textContent=scores.field.toFixed(0)+'%';
+  finalIncident.textContent=scores.incident.toFixed(0)+'%';
+
+  if(totalW!==100){
+    finalResult.className='final-box warning';
+    finalResult.innerHTML='<strong>Los pesos deben sumar 100%.</strong>';
+    return;
+  }
+
+  const final=(scores.graphic*weights[0]+scores.forced*weights[1]+scores.field*weights[2]+scores.incident*weights[3])/100;
+  finalResult.className='final-box';
+  finalResult.innerHTML=`<div class="big-score">${final.toFixed(1)}%</div><div class="level">${level(final)}</div><p style="margin-bottom:0;color:var(--muted)">El resultado global se actualiza automáticamente con los cuatro porcentajes obtenidos.</p>`;
+}
 function calcGraphic(){
   const avg=avg5(graphicCriteria.map((_,i)=>'g'+i));
   scores.graphic=avg/5*100;
   graphicResult.innerHTML=`<div class="result-value">${scores.graphic.toFixed(0)}%</div><div><strong>Resultado:</strong> ${level(scores.graphic)}.</div>`;
+  updateFinal();
 }
 function calcForced(){
   let points=0;
   for(let i=0;i<forcedPairs.length;i++){points+=Number(document.querySelector(`input[name="f${i}"]:checked`).value)}
   scores.forced=points/forcedPairs.length*100;
   forcedResult.innerHTML=`<div class="result-value">${scores.forced.toFixed(0)}%</div><div><strong>Resultado:</strong> ${level(scores.forced)}.</div>`;
+  updateFinal();
 }
 function calcField(){
   const avg=avg5(fieldCriteria.map((_,i)=>'f'+i));
   scores.field=avg/5*100;
   fieldResult.innerHTML=`<div class="result-value">${scores.field.toFixed(0)}%</div><div><strong>Resultado:</strong> ${level(scores.field)}.</div>`;
+  updateFinal();
 }
 function calcIncident(){
   const type=incidentType.value, impact=incidentImpact.value, text=incidentText.value.trim();
@@ -295,19 +322,10 @@ function calcIncident(){
   scores.incident=Math.max(0,Math.min(100,base));
   incidentResult.className='result';
   incidentResult.innerHTML=`<div class="result-value">${scores.incident.toFixed(0)}%</div><div><strong>Incidente ${type}:</strong> registrado correctamente. Impacto ${impact}.</div>`;
+  updateFinal();
 }
-function calcFinal(){
-  const weights=[w1,w2,w3,w4].map(x=>Number(x.value)||0);
-  const totalW=weights.reduce((a,b)=>a+b,0);
-  if(totalW!==100){
-    finalResult.className='final-box warning';
-    finalResult.innerHTML='<strong>Los pesos deben sumar 100%.</strong>';
-    return;
-  }
-  const final=(scores.graphic*weights[0]+scores.forced*weights[1]+scores.field*weights[2]+scores.incident*weights[3])/100;
-  finalResult.className='final-box';
-  finalResult.innerHTML=`<div class="big-score">${final.toFixed(1)}%</div><div class="level">${level(final)}</div><p style="margin-bottom:0;color:var(--muted)">Resultado global calculado a partir de los cuatro formatos de evaluación: escala gráfica, elección forzada, investigación de campo e incidentes críticos.</p>`;
-}
+[w1,w2,w3,w4].forEach(el=>el.addEventListener('input',updateFinal));
+updateFinal();
 </script>
 </body>
 </html>
