@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulador de Evaluación de Desempeño | Talento Humano</title>
+<style>
+:root{--blue:#1769aa;--blue2:#0d47a1;--light:#eef6ff;--text:#1f2937;--muted:#64748b;--white:#fff;--green:#16835b;--orange:#f59e0b}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#f5f7fb;color:var(--text)}
+header{background:linear-gradient(135deg,var(--blue2),var(--blue));color:white;padding:42px 20px;text-align:center}
+header h1{margin:0 0 10px;font-size:clamp(28px,5vw,44px)}header p{margin:0;font-size:17px;opacity:.95}
+.container{max-width:1050px;margin:0 auto;padding:28px 18px 50px}
+.card{background:white;border-radius:18px;box-shadow:0 8px 25px rgba(15,23,42,.08);padding:24px;margin-bottom:22px}
+h2{color:var(--blue2);margin-top:0}.intro{line-height:1.7}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:20px 0}
+button.tab{border:0;border-radius:12px;padding:14px 10px;background:#e8f1fb;color:var(--blue2);font-weight:700;cursor:pointer;transition:.2s}
+button.tab.active,button.tab:hover{background:var(--blue);color:white;transform:translateY(-1px)}
+.section{display:none}.section.active{display:block}
+.badge{display:inline-block;background:var(--light);color:var(--blue2);padding:7px 11px;border-radius:999px;font-size:13px;font-weight:700;margin-bottom:12px}
+.question{border:1px solid #e5e7eb;border-radius:14px;padding:16px;margin:13px 0;background:#fafcff}
+.question label{display:block;margin:9px 0;cursor:pointer}.question input{margin-right:8px}
+.rangeRow{display:flex;align-items:center;gap:15px}.rangeRow input{width:100%}.score{font-weight:800;color:var(--green);min-width:44px;text-align:center}
+textarea,input[type=text]{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:9px;font:inherit}
+.primary{border:0;background:var(--blue);color:white;padding:12px 18px;border-radius:10px;font-weight:700;cursor:pointer}
+.primary:hover{background:var(--blue2)}
+.result{margin-top:18px;padding:16px;border-radius:12px;background:#ecfdf5;border:1px solid #a7f3d0;display:none}
+.note{font-size:14px;color:var(--muted);line-height:1.6}
+.footer{text-align:center;color:var(--muted);font-size:13px;padding:20px}
+@media(max-width:720px){.tabs{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Simulador de Evaluación de Desempeño</h1>
+  <p>Talento Humano • Empresa atunera</p>
+</header>
+
+<div class="container">
+  <div class="card intro">
+    <h2>Simulador de evaluación</h2>
+    <p>Esta página presenta cuatro formatos de evaluación de desempeño utilizados en la gestión del talento humano. Cada formato permite observar diferentes aspectos del trabajo de los colaboradores y facilita la toma de decisiones para mejorar su desempeño.</p>
+    <p class="note">Selecciona una modalidad y completa la evaluación para visualizar un resultado orientativo.</p>
+  </div>
+
+  <div class="tabs" role="tablist">
+    <button class="tab active" onclick="showTab(0)">1. Escala gráfica</button>
+    <button class="tab" onclick="showTab(1)">2. 360°</button>
+    <button class="tab" onclick="showTab(2)">3. Lista de verificación</button>
+    <button class="tab" onclick="showTab(3)">4. Incidentes críticos</button>
+  </div>
+
+  <div class="card section active">
+    <span class="badge">Formato 1</span>
+    <h2>Escala gráfica</h2>
+    <p>Valora el desempeño mediante una escala de 1 a 5 en varios criterios.</p>
+    <div id="graphicQuestions"></div>
+    <button class="primary" onclick="calcGraphic()">Calcular resultado</button>
+    <div id="graphicResult" class="result"></div>
+  </div>
+
+  <div class="card section">
+    <span class="badge">Formato 2</span>
+    <h2>Evaluación 360°</h2>
+    <p>Integra la percepción de diferentes personas que tienen relación laboral con el colaborador.</p>
+    <div class="question"><b>Autoevaluación</b><div class="rangeRow"><input id="a1" type="range" min="1" max="5" value="4" oninput="a1v.textContent=this.value"><span class="score" id="a1v">4</span></div></div>
+    <div class="question"><b>Jefe inmediato</b><div class="rangeRow"><input id="a2" type="range" min="1" max="5" value="4" oninput="a2v.textContent=this.value"><span class="score" id="a2v">4</span></div></div>
+    <div class="question"><b>Compañeros</b><div class="rangeRow"><input id="a3" type="range" min="1" max="5" value="3" oninput="a3v.textContent=this.value"><span class="score" id="a3v">3</span></div></div>
+    <div class="question"><b>Subordinados / equipo</b><div class="rangeRow"><input id="a4" type="range" min="1" max="5" value="4" oninput="a4v.textContent=this.value"><span class="score" id="a4v">4</span></div></div>
+    <button class="primary" onclick="calc360()">Calcular promedio</button>
+    <div id="r360" class="result"></div>
+  </div>
+
+  <div class="card section">
+    <span class="badge">Formato 3</span>
+    <h2>Lista de verificación</h2>
+    <p>Marca si el colaborador cumple cada conducta esperada.</p>
+    <div id="checkList">
+      <div class="question"><label><input type="checkbox"> Cumple sus tareas en el tiempo establecido.</label></div>
+      <div class="question"><label><input type="checkbox"> Mantiene una actitud responsable.</label></div>
+      <div class="question"><label><input type="checkbox"> Trabaja adecuadamente en equipo.</label></div>
+      <div class="question"><label><input type="checkbox"> Respeta las normas de seguridad.</label></div>
+      <div class="question"><label><input type="checkbox"> Mantiene una comunicación adecuada.</label></div>
+      <div class="question"><label><input type="checkbox"> Cuida los recursos de la empresa.</label></div>
+    </div>
+    <button class="primary" onclick="calcChecklist()">Calcular cumplimiento</button>
+    <div id="rCheck" class="result"></div>
+  </div>
+
+  <div class="card section">
+    <span class="badge">Formato 4</span>
+    <h2>Incidentes críticos</h2>
+    <p>Registra una situación concreta que haya tenido un efecto positivo o negativo en el desempeño.</p>
+    <textarea id="incident" rows="7" placeholder="Ejemplo: Durante una jornada de producción, el colaborador detectó a tiempo una falla en el proceso y comunicó el problema al supervisor..."></textarea>
+    <br><br>
+    <button class="primary" onclick="saveIncident()">Registrar incidente</button>
+    <div id="rIncident" class="result"></div>
+  </div>
+
+  <div class="card">
+    <h2>Importancia para Talento Humano</h2>
+    <p>La evaluación de desempeño permite identificar fortalezas, aspectos que necesitan mejora y necesidades de capacitación. También ayuda a establecer acciones de seguimiento para que los colaboradores puedan mejorar su aporte a los objetivos de la organización.</p>
+  </div>
+</div>
+
+<div class="footer">Simulador académico • Gestión del Talento Humano</div>
+
+<script>
+function showTab(i){
+  document.querySelectorAll('.tab').forEach((b,n)=>b.classList.toggle('active',n===i));
+  document.querySelectorAll('.section').forEach((s,n)=>s.classList.toggle('active',n===i));
+}
+const criteria=['Responsabilidad','Trabajo en equipo','Calidad del trabajo','Comunicación','Cumplimiento de objetivos'];
+document.getElementById('graphicQuestions').innerHTML=criteria.map((c,i)=>`
+<div class="question"><b>${c}</b><div class="rangeRow"><input id="g${i}" type="range" min="1" max="5" value="4" oninput="gv${i}.textContent=this.value"><span class="score" id="gv${i}">4</span></div></div>`).join('');
+function level(v){return v>=4.5?'Excelente':v>=3.5?'Muy bueno':v>=2.5?'Bueno':v>=1.5?'En mejora':'Bajo'}
+function calcGraphic(){
+ let vals=criteria.map((_,i)=>+document.getElementById('g'+i).value); let avg=vals.reduce((a,b)=>a+b,0)/vals.length;
+ let box=document.getElementById('graphicResult'); box.style.display='block'; box.innerHTML='<b>Resultado:</b> '+avg.toFixed(2)+' / 5 — <b>'+level(avg)+'</b>.';
+}
+function calc360(){
+ let vals=[1,2,3,4].map(i=>+document.getElementById('a'+i).value); let avg=vals.reduce((a,b)=>a+b,0)/4;
+ let box=document.getElementById('r360'); box.style.display='block'; box.innerHTML='<b>Promedio 360°:</b> '+avg.toFixed(2)+' / 5 — <b>'+level(avg)+'</b>.';
+}
+function calcChecklist(){
+ let all=document.querySelectorAll('#checkList input[type=checkbox]'); let done=[...all].filter(x=>x.checked).length; let pct=done/all.length*100;
+ let box=document.getElementById('rCheck'); box.style.display='block'; box.innerHTML='<b>Cumplimiento:</b> '+pct.toFixed(0)+'% ('+done+' de '+all.length+' criterios).';
+}
+function saveIncident(){
+ let t=document.getElementById('incident').value.trim(); let box=document.getElementById('rIncident'); box.style.display='block';
+ box.innerHTML=t?'<b>Incidente registrado correctamente.</b><br>La situación queda documentada para el seguimiento del desempeño.':'Escribe un incidente antes de registrarlo.';
+}
+</script>
+</body>
+</html>
