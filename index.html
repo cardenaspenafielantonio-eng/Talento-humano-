@@ -138,11 +138,11 @@ button{font:inherit}
 
   <div class="card section">
     <h2>1. Escala gráfica</h2>
-    <p class="sub">Se asigna una valoración de 1 a 5 en criterios relacionados con el desempeño del trabajador.</p>
+    <p class="sub">Se asigna una valoración de 1 a 5 en criterios relacionados con el desempeño del trabajador y se transforma automáticamente a porcentaje.</p>
     <div id="graphicItems"></div>
     <button class="action" onclick="calcGraphic()">Calcular resultado</button>
     <div id="graphicResult" class="result">
-      <div class="result-value">4.00 / 5</div>
+      <div class="result-value">80%</div>
       <div><strong>Resultado de ejemplo:</strong> Muy bueno.</div>
     </div>
   </div>
@@ -160,7 +160,7 @@ button{font:inherit}
 
   <div class="card section">
     <h2>3. Investigación de campo</h2>
-    <p class="sub">El evaluador analiza situaciones, entrevista al colaborador y registra una valoración sobre aspectos relevantes del trabajo.</p>
+    <p class="sub">El evaluador analiza situaciones, entrevista al colaborador y registra una valoración sobre aspectos relevantes del trabajo. El resultado se convierte automáticamente a porcentaje.</p>
     <div id="fieldItems"></div>
     <div class="field">
       <label>Observaciones generales</label>
@@ -175,7 +175,7 @@ button{font:inherit}
 
   <div class="card section">
     <h2>4. Incidentes críticos</h2>
-    <p class="sub">Se registran hechos concretos que hayan tenido un efecto positivo o negativo sobre el desempeño.</p>
+    <p class="sub">Se registran hechos concretos que hayan tenido un efecto positivo o negativo sobre el desempeño y se les asigna un porcentaje de impacto.</p>
     <div class="grid2">
       <div class="field">
         <label>Tipo de incidente</label>
@@ -206,7 +206,7 @@ button{font:inherit}
 
   <div class="card section">
     <h2>Resultado final</h2>
-    <p class="sub">Se ponderan los cuatro formatos para obtener un resultado global del simulador. Los porcentajes son configurables para fines académicos.</p>
+    <p class="sub">Se ponderan los cuatro formatos, todos expresados en porcentaje, para obtener un resultado global del simulador. Los porcentajes son configurables para fines académicos.</p>
     <div class="weights">
       <div class="field"><label>Escala gráfica (%)</label><input id="w1" type="number" min="0" max="100" value="25"></div>
       <div class="field"><label>Elección forzada (%)</label><input id="w2" type="number" min="0" max="100" value="25"></div>
@@ -269,7 +269,7 @@ function avg5(ids){return ids.reduce((a,id)=>a+Number(document.getElementById(id
 function calcGraphic(){
   const avg=avg5(graphicCriteria.map((_,i)=>'g'+i));
   scores.graphic=avg/5*100;
-  graphicResult.innerHTML=`<div class="result-value">${avg.toFixed(2)} / 5</div><div><strong>Resultado:</strong> ${level(scores.graphic)}.</div>`;
+  graphicResult.innerHTML=`<div class="result-value">${scores.graphic.toFixed(0)}%</div><div><strong>Resultado:</strong> ${level(scores.graphic)}.</div>`;
 }
 function calcForced(){
   let points=0;
@@ -280,7 +280,7 @@ function calcForced(){
 function calcField(){
   const avg=avg5(fieldCriteria.map((_,i)=>'f'+i));
   scores.field=avg/5*100;
-  fieldResult.innerHTML=`<div class="result-value">${avg.toFixed(2)} / 5</div><div><strong>Resultado:</strong> ${level(scores.field)}.</div>`;
+  fieldResult.innerHTML=`<div class="result-value">${scores.field.toFixed(0)}%</div><div><strong>Resultado:</strong> ${level(scores.field)}.</div>`;
 }
 function calcIncident(){
   const type=incidentType.value, impact=incidentImpact.value, text=incidentText.value.trim();
@@ -306,7 +306,7 @@ function calcFinal(){
   }
   const final=(scores.graphic*weights[0]+scores.forced*weights[1]+scores.field*weights[2]+scores.incident*weights[3])/100;
   finalResult.className='final-box';
-  finalResult.innerHTML=`<div class="big-score">${final.toFixed(1)}%</div><div class="level">${level(final)}</div><p style="margin-bottom:0;color:var(--muted)">Resultado global del desempeño de ${worker.value.trim()||'el trabajador'}.</p>`;
+  finalResult.innerHTML=`<div class="big-score">${final.toFixed(1)}%</div><div class="level">${level(final)}</div><p style="margin-bottom:0;color:var(--muted)">Resultado global calculado a partir de los cuatro formatos de evaluación: escala gráfica, elección forzada, investigación de campo e incidentes críticos.</p>`;
 }
 </script>
 </body>
