@@ -55,7 +55,7 @@ textarea,input[type=text]{width:100%;padding:11px;border:1px solid #cbd5e1;borde
     <p>Valora el desempeño mediante una escala de 1 a 5 en varios criterios.</p>
     <div id="graphicQuestions"></div>
     <button class="primary" onclick="calcGraphic()">Calcular resultado</button>
-    <div id="graphicResult" class="result"></div>
+    <div id="graphicResult" class="result" style="display:block"><b>Resultado de ejemplo:</b> 4.00 / 5 — <b>Muy bueno</b>.</div>
   </div>
 
   <div class="card section">
@@ -67,7 +67,7 @@ textarea,input[type=text]{width:100%;padding:11px;border:1px solid #cbd5e1;borde
     <div class="question"><b>Compañeros</b><div class="rangeRow"><input id="a3" type="range" min="1" max="5" value="3" oninput="a3v.textContent=this.value"><span class="score" id="a3v">3</span></div></div>
     <div class="question"><b>Subordinados / equipo</b><div class="rangeRow"><input id="a4" type="range" min="1" max="5" value="4" oninput="a4v.textContent=this.value"><span class="score" id="a4v">4</span></div></div>
     <button class="primary" onclick="calc360()">Calcular promedio</button>
-    <div id="r360" class="result"></div>
+    <div id="r360" class="result" style="display:block"><b>Resultado de ejemplo:</b> 3.75 / 5 — <b>Muy bueno</b>.</div>
   </div>
 
   <div class="card section">
@@ -83,7 +83,7 @@ textarea,input[type=text]{width:100%;padding:11px;border:1px solid #cbd5e1;borde
       <div class="question"><label><input type="checkbox"> Cuida los recursos de la empresa.</label></div>
     </div>
     <button class="primary" onclick="calcChecklist()">Calcular cumplimiento</button>
-    <div id="rCheck" class="result"></div>
+    <div id="rCheck" class="result" style="display:block"><b>Resultado de ejemplo:</b> 83% (5 de 6 criterios).</div>
   </div>
 
   <div class="card section">
@@ -93,7 +93,7 @@ textarea,input[type=text]{width:100%;padding:11px;border:1px solid #cbd5e1;borde
     <textarea id="incident" rows="7" placeholder="Ejemplo: Durante una jornada de producción, el colaborador detectó a tiempo una falla en el proceso y comunicó el problema al supervisor..."></textarea>
     <br><br>
     <button class="primary" onclick="saveIncident()">Registrar incidente</button>
-    <div id="rIncident" class="result"></div>
+    <div id="rIncident" class="result" style="display:block"><b>Resultado:</b> pendiente de registrar un incidente.</div>
   </div>
 
   <div class="card">
