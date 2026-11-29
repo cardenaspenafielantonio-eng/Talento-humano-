@@ -206,26 +206,22 @@ button{font:inherit}
 
   <div class="card section">
     <h2>Resultado final</h2>
-    <p class="sub">Se ponderan los cuatro formatos, todos expresados en porcentaje, para obtener un resultado global del simulador. Los porcentajes son configurables para fines académicos.</p>
-    <div class="weights">
-      <div class="field"><label>Escala gráfica (%)</label><input id="w1" type="number" min="0" max="100" value="25"></div>
-      <div class="field"><label>Elección forzada (%)</label><input id="w2" type="number" min="0" max="100" value="25"></div>
-      <div class="field"><label>Investigación de campo (%)</label><input id="w3" type="number" min="0" max="100" value="25"></div>
-      <div class="field"><label>Incidentes críticos (%)</label><input id="w4" type="number" min="0" max="100" value="25"></div>
-    </div>
+    <p class="sub">Los cuatro formatos tienen el mismo peso: <strong>25% cada uno</strong>. Sus resultados se integran automáticamente para obtener el resultado global.</p>
     <div id="componentResults" class="grid2" style="margin-top:18px">
       <div class="result"><strong>Escala gráfica:</strong> <span id="finalGraphic">80%</span></div>
       <div class="result"><strong>Elección forzada:</strong> <span id="finalForced">83%</span></div>
       <div class="result"><strong>Investigación de campo:</strong> <span id="finalField">80%</span></div>
       <div class="result"><strong>Incidentes críticos:</strong> <span id="finalIncident">80%</span></div>
     </div>
-    <button class="action print" onclick="window.print()">Imprimir / guardar en PDF</button>
     <div id="finalResult" class="final-box" style="margin-top:18px">
       <div class="big-score">80.8%</div>
       <div class="level">Muy bueno</div>
-      <p style="margin-bottom:0;color:var(--muted)">El resultado global se actualiza automáticamente con el porcentaje obtenido en cada evaluación.</p>
+      <p style="margin-bottom:0;color:var(--muted)">El resultado global se actualiza automáticamente con los porcentajes obtenidos en las cuatro evaluaciones.</p>
     </div>
+    <button class="action print" onclick="window.print()">Imprimir / guardar en PDF</button>
   </div>
+
+
 
   <div class="footer">Simulador académico · Gestión del Talento Humano · Atunera del Pacífico S.A.</div>
 </div>
@@ -273,20 +269,12 @@ function level(v){
 }
 function avg5(ids){return ids.reduce((a,id)=>a+Number(document.getElementById(id).value),0)/ids.length}
 function updateFinal(){
-  const weights=[w1,w2,w3,w4].map(x=>Number(x.value)||0);
-  const totalW=weights.reduce((a,b)=>a+b,0);
   finalGraphic.textContent=scores.graphic.toFixed(0)+'%';
   finalForced.textContent=scores.forced.toFixed(0)+'%';
   finalField.textContent=scores.field.toFixed(0)+'%';
   finalIncident.textContent=scores.incident.toFixed(0)+'%';
 
-  if(totalW!==100){
-    finalResult.className='final-box warning';
-    finalResult.innerHTML='<strong>Los pesos deben sumar 100%.</strong>';
-    return;
-  }
-
-  const final=(scores.graphic*weights[0]+scores.forced*weights[1]+scores.field*weights[2]+scores.incident*weights[3])/100;
+  const final=(scores.graphic+scores.forced+scores.field+scores.incident)/4;
   finalResult.className='final-box';
   finalResult.innerHTML=`<div class="big-score">${final.toFixed(1)}%</div><div class="level">${level(final)}</div><p style="margin-bottom:0;color:var(--muted)">El resultado global se actualiza automáticamente con los cuatro porcentajes obtenidos.</p>`;
 }
@@ -324,7 +312,6 @@ function calcIncident(){
   incidentResult.innerHTML=`<div class="result-value">${scores.incident.toFixed(0)}%</div><div><strong>Incidente ${type}:</strong> registrado correctamente. Impacto ${impact}.</div>`;
   updateFinal();
 }
-[w1,w2,w3,w4].forEach(el=>el.addEventListener('input',updateFinal));
 updateFinal();
 </script>
 </body>
