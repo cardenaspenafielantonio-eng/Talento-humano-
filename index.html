@@ -60,13 +60,20 @@ button{font:inherit}
 .result-value{font-size:28px;font-weight:900;color:var(--blue-dark)}
 .warning{background:#fff7ed;border:1px solid #fed7aa;color:#92400e}
 .weights{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.follow-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px}
+.mini-card{border:1px solid var(--line);border-radius:16px;padding:16px;background:#fbfdff}
+.mini-card h3{margin:0 0 8px;color:var(--blue-dark);font-size:16px}
+.mini-card p{margin:0;line-height:1.5;color:var(--muted)}
+.guide{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:18px}
+.guide div{border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center;background:#fff}
+.guide strong{display:block;color:var(--blue-dark);font-size:18px}
 .final-box{background:linear-gradient(135deg,#eef6fb,#ffffff);border:2px solid #cfe0ee;border-radius:20px;padding:23px;text-align:center}
 .big-score{font-size:48px;font-weight:900;color:var(--blue-dark)}
 .level{font-size:22px;font-weight:800;margin-top:5px}
 .print{background:#e8eef4;color:var(--blue-dark)}
 .footer{text-align:center;color:var(--muted);font-size:13px;padding:12px 0 6px}
 @media(max-width:760px){
-  .grid2,.pair,.weights{grid-template-columns:1fr}
+  .grid2,.pair,.weights,.follow-grid,.guide{grid-template-columns:1fr}
   .card{padding:20px}
   .tab{padding:13px 16px}
 }
@@ -111,6 +118,10 @@ button{font:inherit}
         <label>Período</label>
         <input id="period" type="text" value="Enero - Junio 2026">
       </div>
+      <div class="field">
+        <label>Área</label>
+        <input id="area" type="text" value="Planta de Producción">
+      </div>
     </div>
     <button class="process-btn" onclick="startEvaluation()">Iniciar evaluación</button>
   </div>
@@ -133,6 +144,7 @@ button{font:inherit}
       <div><strong>Cargo:</strong> <span id="summaryPosition">Supervisor de Producción</span></div>
       <div><strong>Evaluador:</strong> <span id="summaryEvaluator">Analista de Talento Humano</span></div>
       <div><strong>Período:</strong> <span id="summaryPeriod">Enero - Junio 2026</span></div>
+      <div><strong>Área:</strong> <span id="summaryArea">Planta de Producción</span></div>
     </div>
   </div>
 
@@ -218,6 +230,33 @@ button{font:inherit}
       <div class="level">Muy bueno</div>
       <p style="margin-bottom:0;color:var(--muted)">El resultado global se actualiza automáticamente con los porcentajes obtenidos en las cuatro evaluaciones.</p>
     </div>
+
+    <div id="followUp" class="follow-grid">
+      <div class="mini-card">
+        <h3>Fortalezas</h3>
+        <p id="strengthText">Desempeño estable y cumplimiento adecuado de las funciones.</p>
+      </div>
+      <div class="mini-card">
+        <h3>Aspectos por mejorar</h3>
+        <p id="improvementText">Reforzar los aspectos con menor valoración.</p>
+      </div>
+      <div class="mini-card">
+        <h3>Recomendación</h3>
+        <p id="recommendationText">Mantener el seguimiento y fortalecer las competencias con menor resultado.</p>
+      </div>
+    </div>
+
+    <div class="mini-card" style="margin-top:18px">
+      <h3>Guía de interpretación</h3>
+      <div class="guide">
+        <div><strong>90–100%</strong><span>Excelente</span></div>
+        <div><strong>80–89%</strong><span>Muy bueno</span></div>
+        <div><strong>70–79%</strong><span>Bueno</span></div>
+        <div><strong>60–69%</strong><span>En mejora</span></div>
+        <div><strong>0–59%</strong><span>Bajo</span></div>
+      </div>
+    </div>
+
     <button class="action print" onclick="window.print()">Imprimir / guardar en PDF</button>
   </div>
 
@@ -261,6 +300,7 @@ function startEvaluation(){
   summaryPosition.textContent=position.value.trim()||'Sin registrar';
   summaryEvaluator.textContent=evaluator.value.trim()||'Sin registrar';
   summaryPeriod.textContent=period.value.trim()||'Sin registrar';
+  summaryArea.textContent=area.value.trim()||'Sin registrar';
   updateFinal();
   showTab(1);
 }
@@ -277,6 +317,24 @@ function updateFinal(){
   const final=(scores.graphic+scores.forced+scores.field+scores.incident)/4;
   finalResult.className='final-box';
   finalResult.innerHTML=`<div class="big-score">${final.toFixed(1)}%</div><div class="level">${level(final)}</div><p style="margin-bottom:0;color:var(--muted)">El resultado global se actualiza automáticamente con los cuatro porcentajes obtenidos.</p>`;
+
+  if(final>=90){
+    strengthText.textContent='Desempeño sobresaliente, cumplimiento sólido y alta consistencia en las funciones evaluadas.';
+    improvementText.textContent='Mantener el nivel alcanzado y seguir desarrollando competencias de mayor responsabilidad.';
+    recommendationText.textContent='Reconocer el desempeño y considerar nuevas metas de desarrollo.';
+  }else if(final>=80){
+    strengthText.textContent='Buen desempeño general, con resultados favorables en la mayoría de los criterios.';
+    improvementText.textContent='Reforzar los criterios que presenten las puntuaciones más bajas.';
+    recommendationText.textContent='Mantener el acompañamiento y establecer acciones puntuales de mejora.';
+  }else if(final>=70){
+    strengthText.textContent='Cumple de manera adecuada varias funciones del puesto.';
+    improvementText.textContent='Trabajar en los aspectos que están limitando el resultado global.';
+    recommendationText.textContent='Realizar seguimiento periódico y definir compromisos de mejora.';
+  }else{
+    strengthText.textContent='Existen aspectos funcionales que pueden servir como base para mejorar el desempeño.';
+    improvementText.textContent='Atender de forma prioritaria los criterios con menor valoración.';
+    recommendationText.textContent='Diseñar un plan de mejora y realizar seguimiento cercano.';
+  }
 }
 function calcGraphic(){
   const avg=avg5(graphicCriteria.map((_,i)=>'g'+i));
