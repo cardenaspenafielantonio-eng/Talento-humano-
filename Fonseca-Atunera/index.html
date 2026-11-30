@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Fonseca Atunera | Evaluación de Desempeño</title>
+<title>Fonseca Atunera | Fonseca Acuña Stefano</title>
 <style>
 :root{--navy:#102a43;--blue:#1f6f8b;--cyan:#3aa6b9;--coral:#ef8354;--cream:#f7f3ee;--white:#fff;--text:#25313b;--muted:#6b7782;--line:#dbe3e8;--good:#1f8a70;--soft:#eef7f8}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:Inter,Arial,Helvetica,sans-serif;background:var(--cream);color:var(--text)}
@@ -16,7 +16,7 @@ header{background:linear-gradient(135deg,var(--navy),var(--blue));color:#fff;pad
 </style>
 </head>
 <body>
-<header><div class="header-wrap"><span class="badge">Gestión del Talento Humano</span><div class="brand"><div><h1>Fonseca Atunera</h1><p>Simulador de evaluación de desempeño</p></div></div></div></header>
+<header><div class="header-wrap"><span class="badge">Gestión del Talento Humano · Fonseca Acuña Stefano</span><div class="brand"><div><h1>Fonseca Atunera</h1><p>Simulador de evaluación de desempeño</p></div></div></div></header>
 <div class="layout">
 <aside class="sidebar">
 <button class="active" onclick="showSection('inicio',this)">Inicio</button>
@@ -30,14 +30,14 @@ header{background:linear-gradient(135deg,var(--navy),var(--blue));color:#fff;pad
 <main class="main">
 <section id="inicio" class="section active">
 <div class="card hero"><h2>Simulador de Evaluación de Desempeño</h2><p>Herramienta académica para aplicar cuatro formatos de evaluación de desempeño en <strong>Fonseca Atunera</strong>. Cada instrumento genera un porcentaje y lo envía directamente al resultado final.</p><div class="pill-row"><span class="pill">4 evaluaciones</span><span class="pill">Resultados en %</span><span class="pill">Cálculo automático</span><span class="pill">Resultado global</span></div><div class="notice"><strong>Funcionamiento:</strong> completa cada evaluación, pulsa su botón de cálculo y luego revisa la sección “Resultado final”. No es necesario copiar los porcentajes manualmente.</div></div>
-<div class="card"><h2>Datos del proceso</h2><div class="grid"><div><label>Trabajador</label><input id="worker" type="text" value="Carlos Mendoza"></div><div><label>Cargo</label><input id="position" type="text" value="Supervisor de Producción"></div><div><label>Evaluador</label><input id="evaluator" type="text" value="Analista de Talento Humano"></div><div><label>Período</label><input id="period" type="text" value="Enero - Junio 2026"></div></div><br><button class="secondary" onclick="saveData()">Guardar datos del proceso</button></div>
+<div class="card"><h2>Datos del proceso</h2><div class="grid"><div><label>Trabajador</label><input id="worker" type="text" value="Diego Zambrano"></div><div><label>Cargo</label><input id="position" type="text" value="Jefe de Planta"></div><div><label>Evaluador</label><input id="evaluator" type="text" value="Coordinadora de Talento Humano"></div><div><label>Período</label><input id="period" type="text" value="Julio - Diciembre 2026"></div></div><br><button class="secondary" onclick="saveData()">Guardar datos del proceso</button></div>
 </section>
 <section id="escala" class="section"><div class="card"><h2>1. Escala gráfica</h2><p>Se valoran seis criterios de 1 a 5. El sistema convierte automáticamente el promedio a porcentaje.</p><div id="graphicList"></div><button class="primary" onclick="calcGraphic()">Calcular escala gráfica</button><div id="graphicResult" class="result"><div class="number">80%</div><div>Resultado de referencia: Muy bueno.</div></div></div></section>
 <section id="forzada" class="section"><div class="card"><h2>2. Elección forzada</h2><p>En cada situación el evaluador selecciona la conducta que mejor representa al trabajador.</p><div id="forcedList"></div><button class="primary" onclick="calcForced()">Calcular elección forzada</button><div id="forcedResult" class="result"><div class="number">83%</div><div>Resultado de referencia: Muy bueno.</div></div></div></section>
 <section id="campo" class="section"><div class="card"><h2>3. Investigación de campo</h2><p>Se valoran aspectos observados durante la entrevista y revisión del desempeño.</p><div id="fieldList"></div><label for="fieldObservation">Observaciones del evaluador</label><textarea id="fieldObservation">Presenta estabilidad en el cumplimiento de metas y mantiene coordinación adecuada con el equipo.</textarea><br><br><button class="primary" onclick="calcField()">Calcular investigación de campo</button><div id="fieldResult" class="result"><div class="number">80%</div><div>Resultado de referencia: Muy bueno.</div></div></div></section>
 <section id="incidentes" class="section"><div class="card"><h2>4. Incidentes críticos</h2><p>Registra un hecho concreto y calcula un porcentaje de acuerdo con el tipo e impacto del incidente.</p><div class="grid"><div><label>Tipo</label><select id="incidentType"><option value="positivo">Positivo</option><option value="negativo">Negativo</option></select></div><div><label>Impacto</label><select id="incidentImpact"><option value="alto">Alto</option><option value="medio" selected>Medio</option><option value="bajo">Bajo</option></select></div></div><br><label for="incidentText">Descripción</label><textarea id="incidentText">Detectó una desviación en producción, informó al supervisor y ayudó a evitar retrasos en el proceso.</textarea><br><br><button class="primary" onclick="calcIncident()">Registrar incidente</button><div id="incidentResult" class="result"><div class="number">80%</div><div>Resultado de referencia.</div></div></div></section>
 <section id="resultado" class="section"><div class="card"><h2>Resultado final</h2><p>Los cuatro instrumentos tienen un peso igual de <strong>25%</strong>. Cada porcentaje obtenido se integra automáticamente.</p><div class="final-grid"><div class="final-card">Escala gráfica: <span id="outGraphic">80%</span></div><div class="final-card">Elección forzada: <span id="outForced">83%</span></div><div class="final-card">Investigación de campo: <span id="outField">80%</span></div><div class="final-card">Incidentes críticos: <span id="outIncident">80%</span></div></div><div id="finalBox" class="final-box"><div class="final-number">80.8%</div><div class="final-level">Muy bueno</div><p id="finalText">Resultado global calculado automáticamente con los cuatro instrumentos.</p></div><button class="secondary" onclick="window.print()">Imprimir / guardar en PDF</button></div></section>
-<div class="footer">Fonseca Atunera · Simulador académico de Gestión del Talento Humano</div>
+<div class="footer">Fonseca Atunera · Fonseca Acuña Stefano · Simulador académico de Gestión del Talento Humano</div>
 </main></div>
 <script>
 const scores={graphic:80,forced:83,field:80,incident:80};
