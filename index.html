@@ -312,6 +312,35 @@ function level(v){
   return v>=90?'Excelente':v>=80?'Muy bueno':v>=70?'Bueno':v>=60?'En mejora':'Bajo';
 }
 function avg5(ids){return ids.reduce((a,id)=>a+Number(document.getElementById(id).value),0)/ids.length}
+function updateInsights(final){
+  const methods=[
+    ['Escala gráfica',scores.graphic],
+    ['Elección forzada',scores.forced],
+    ['Investigación de campo',scores.field],
+    ['Incidentes críticos',scores.incident]
+  ].sort((a,b)=>b[1]-a[1]);
+
+  const strongest=methods[0];
+  const weakest=methods[methods.length-1];
+
+  if(final>=90){
+    strengthText.textContent='Desempeño sobresaliente. El mejor resultado se presenta en '+strongest[0].toLowerCase()+' con '+strongest[1].toFixed(0)+'%.';
+    improvementText.textContent='Mantener el nivel alcanzado y continuar fortaleciendo '+weakest[0].toLowerCase()+', que registra '+weakest[1].toFixed(0)+'%.';
+    recommendationText.textContent='Reconocer el desempeño y establecer nuevas metas de desarrollo para conservar el nivel alcanzado.';
+  }else if(final>=80){
+    strengthText.textContent='Buen desempeño general. La principal fortaleza se encuentra en '+strongest[0].toLowerCase()+' con '+strongest[1].toFixed(0)+'%.';
+    improvementText.textContent='Reforzar '+weakest[0].toLowerCase()+', que presenta el menor resultado con '+weakest[1].toFixed(0)+'%.';
+    recommendationText.textContent='Mantener las fortalezas identificadas y realizar seguimiento periódico al aspecto con menor puntuación.';
+  }else if(final>=70){
+    strengthText.textContent='Cumplimiento adecuado en varios aspectos. Destaca '+strongest[0].toLowerCase()+' con '+strongest[1].toFixed(0)+'%.';
+    improvementText.textContent='Priorizar acciones de mejora en '+weakest[0].toLowerCase()+', con '+weakest[1].toFixed(0)+'%.';
+    recommendationText.textContent='Definir acciones concretas de mejora y revisar periódicamente la evolución del desempeño.';
+  }else{
+    strengthText.textContent='Existen capacidades que pueden utilizarse como base para mejorar el desempeño, destacando '+strongest[0].toLowerCase()+'.';
+    improvementText.textContent='Atender de forma prioritaria '+weakest[0].toLowerCase()+' y los demás criterios con resultados bajos.';
+    recommendationText.textContent='Establecer un plan de mejora con seguimiento cercano y acciones específicas.';
+  }
+}
 function updateFinal(){
   finalGraphic.textContent=scores.graphic.toFixed(0)+'%';
   finalForced.textContent=scores.forced.toFixed(0)+'%';
@@ -319,6 +348,7 @@ function updateFinal(){
   finalIncident.textContent=scores.incident.toFixed(0)+'%';
 
   const final=(scores.graphic+scores.forced+scores.field+scores.incident)/4;
+  updateInsights(final);
   finalResult.className='final-box';
   finalResult.innerHTML=`<div class="big-score">${final.toFixed(1)}%</div><div class="level">${level(final)}</div><p style="margin-bottom:0;color:var(--muted)">El resultado global se actualiza automáticamente con los cuatro porcentajes obtenidos.</p>`;
 
