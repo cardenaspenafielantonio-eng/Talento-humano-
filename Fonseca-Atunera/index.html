@@ -75,6 +75,16 @@ textarea{min-height:110px;resize:vertical}
 .final .level{font-size:22px;margin-top:8px;font-weight:950;color:var(--green)}
 .final small{display:block;color:var(--muted);margin-top:9px}
 .recommend{border-left:5px solid var(--orange);background:#fff7f0;padding:15px 17px;border-radius:13px;line-height:1.6}
+.insights{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px}
+.insight{border:1px solid var(--line);border-radius:17px;padding:17px;background:#fbfdfd}
+.insight h3{margin:0 0 8px;color:var(--navy);font-size:16px}
+.insight p{margin:0;color:var(--muted);line-height:1.55}
+.interpret-guide{margin-top:18px;border:1px solid var(--line);border-radius:18px;padding:18px;background:#fbfdfd}
+.interpret-guide h3{margin:0 0 12px;color:var(--navy)}
+.guide-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.guide-item{border:1px solid var(--line);border-radius:13px;padding:11px;text-align:center;background:#fff}
+.guide-item strong{display:block;color:var(--navy);font-size:17px}
+.guide-item span{color:var(--muted);font-size:12px}
 .footer{text-align:center;color:var(--muted);font-size:12px;padding:12px}
 .print-only{display:none}
 @media(max-width:950px){
@@ -87,6 +97,7 @@ textarea{min-height:110px;resize:vertical}
   .dashboard,.row,.result-grid,.pair{grid-template-columns:1fr}
   .brandline{align-items:flex-start;flex-direction:column}
   .author-chip{white-space:normal}
+  .insights,.guide-grid{grid-template-columns:1fr}
   .card{padding:19px}
 }
 @media print{
@@ -245,6 +256,32 @@ textarea{min-height:110px;resize:vertical}
             </div>
           </div>
 
+          <div class="insights">
+            <div class="insight">
+              <h3>Fortalezas</h3>
+              <p id="strengthText">Desempeño favorable y cumplimiento adecuado de las funciones evaluadas.</p>
+            </div>
+            <div class="insight">
+              <h3>Aspectos por mejorar</h3>
+              <p id="improvementText">Reforzar los criterios que presenten las puntuaciones más bajas.</p>
+            </div>
+            <div class="insight">
+              <h3>Recomendación</h3>
+              <p id="recommendationText">Mantener el seguimiento y establecer acciones de mejora según los resultados.</p>
+            </div>
+          </div>
+
+          <div class="interpret-guide">
+            <h3>Guía de interpretación</h3>
+            <div class="guide-grid">
+              <div class="guide-item"><strong>90–100%</strong><span>Excelente</span></div>
+              <div class="guide-item"><strong>80–89%</strong><span>Muy bueno</span></div>
+              <div class="guide-item"><strong>70–79%</strong><span>Bueno</span></div>
+              <div class="guide-item"><strong>60–69%</strong><span>En mejora</span></div>
+              <div class="guide-item"><strong>0–59%</strong><span>Bajo</span></div>
+            </div>
+          </div>
+
           <br>
           <button class="secondary" id="printBtn">Imprimir / guardar en PDF</button>
           <button class="ghost" id="resetBtn">Restablecer evaluación</button>
@@ -275,6 +312,34 @@ function interpretation(v){
   return 'El resultado requiere atención prioritaria y un plan de mejora con seguimiento cercano.';
 }
 function avg(ids){return ids.reduce((s,id)=>s+Number(document.getElementById(id).value),0)/ids.length}
+function updateInsights(total){
+  const all=[
+    ['Escala gráfica',scores.graphic],
+    ['Elección forzada',scores.forced],
+    ['Investigación de campo',scores.field],
+    ['Incidentes críticos',scores.incident]
+  ].sort((a,b)=>b[1]-a[1]);
+  const strongest=all[0];
+  const weakest=all[all.length-1];
+
+  if(total>=90){
+    strengthText.textContent='El desempeño es sobresaliente, especialmente en '+strongest[0].toLowerCase()+', donde alcanza '+strongest[1].toFixed(0)+'%.';
+    improvementText.textContent='Mantener los niveles alcanzados y continuar fortaleciendo el método con menor resultado: '+weakest[0].toLowerCase()+' ('+weakest[1].toFixed(0)+'%).';
+    recommendationText.textContent='Reconocer el desempeño y establecer nuevas metas de desarrollo para mantener el nivel alcanzado.';
+  }else if(total>=80){
+    strengthText.textContent='El desempeño general es favorable. El mejor resultado corresponde a '+strongest[0].toLowerCase()+' con '+strongest[1].toFixed(0)+'%.';
+    improvementText.textContent='Reforzar principalmente '+weakest[0].toLowerCase()+', que presenta el menor resultado con '+weakest[1].toFixed(0)+'%.';
+    recommendationText.textContent='Mantener las fortalezas identificadas y realizar seguimiento periódico a los aspectos con menor puntuación.';
+  }else if(total>=70){
+    strengthText.textContent='Se observa un cumplimiento adecuado en varios aspectos del puesto; destaca '+strongest[0].toLowerCase()+' con '+strongest[1].toFixed(0)+'%.';
+    improvementText.textContent='Priorizar la mejora de '+weakest[0].toLowerCase()+', actualmente con '+weakest[1].toFixed(0)+'%.';
+    recommendationText.textContent='Definir acciones concretas de mejora y revisar los resultados periódicamente.';
+  }else{
+    strengthText.textContent='Existen capacidades que pueden servir como base para mejorar el desempeño, especialmente en '+strongest[0].toLowerCase()+'.';
+    improvementText.textContent='Atender de forma prioritaria '+weakest[0].toLowerCase()+' y los demás criterios con resultados bajos.';
+    recommendationText.textContent='Establecer un plan de mejora con acompañamiento y seguimiento cercano.';
+  }
+}
 function updateFinal(){
   outGraphic.textContent=scores.graphic.toFixed(0)+'%';
   outForced.textContent=scores.forced.toFixed(0)+'%';
@@ -288,6 +353,7 @@ function updateFinal(){
   finalNumber.textContent=total.toFixed(1)+'%';
   finalLevel.textContent=level(total);
   finalInterpretation.textContent=interpretation(total);
+  updateInsights(total);
   dashWorker.textContent=worker.value.trim()||'Sin registrar';
   dashDone.textContent=Object.values(completed).filter(Boolean).length+' / 4';
   dashOverall.textContent=total.toFixed(1)+'%';
